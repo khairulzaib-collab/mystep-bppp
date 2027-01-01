@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<!-- PORTAL INDUK PENGHUBUNG (MASTER SHELL) — MENGHUBUNGKAN FASA 1 HINGGA FASA 5 SECARA BERASINGAN -->
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Induk — Sistem Rekod Cuti MySTEP 2.0 BPPP</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0b1528;
+      color: #0f172a;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .master-bar {
+      background: linear-gradient(135deg, #071022 0%, #0f2347 60%, #163263 100%);
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.6);
+    }
+
+    .phase-pill-active {
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+      color: #091326 !important;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .phase-pill-locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #workspace-frame {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #f4f6fb;
+      min-height: calc(100vh - 60px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BAR KAWALAN INDUK (NAVIGASI ANTARA FAIL FASA 1 - FASA 5) -->
+  <header class="master-bar text-white px-3 sm:px-5 py-2 shadow-lg z-40">
+    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Identiti Sistem -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-white p-1 border border-amber-400 flex items-center justify-center shrink-0">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Coat_of_arms_of_Malaysia.svg/240px-Coat_of_arms_of_Malaysia.svg.png"
+            alt="Jata Negara"
+            class="w-full h-full object-contain"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+          />
+          <span class="hidden w-full h-full items-center justify-center font-black text-[9px] text-slate-900">BPPP</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-black tracking-tight">PORTAL MySTEP 2.0 BPPP</span>
+            <span id="portal-mode-badge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">
+              5 Modul Terasing
+            </span>
+          </div>
+          <p class="text-[10px] text-slate-300 hidden sm:block">Bahagian Perdagangan Pengedaran dan Perniagaan</p>
+        </div>
+      </div>
+
+      <!-- Butang Lompatan Antara Fail Fasa 1 - Fasa 5 -->
+      <nav id="phase-nav" class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" onclick="openPhase('fasa1')" id="nav-fasa1" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-white/10 hover:bg-white/20 text-white">
+          1. Log Masuk
+        </button>
+        <button type="button" onclick="openPhase('fasa2')" id="nav-fasa2" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">
+          2. Papan Pemuka
+        </button>
+        <button type="button" onclick="openPhase('fasa3')" id="nav-fasa3" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">
+          3. Permohonan &amp; MC
+        </button>
+        <button type="button" onclick="openPhase('fasa4')" id="nav-fasa4" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">
+          4. Borang A4 &amp; Penyata
+        </button>
+        <button type="button" onclick="openPhase('fasa5')" id="nav-fasa5" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white">
+          5. Direktori &amp; Sheet
+        </button>
+      </nav>
+
+      <!-- Tetapan URL Tunggal & Sesi Pengguna -->
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="toggleSetupDrawer()"
+          class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-extrabold text-amber-200 transition"
+          title="Tetapan URL Code.gs & Pemuat Fail Fasa"
+        >
+          ⚙️ Setup &amp; Fail
+        </button>
+        <span id="session-pill" class="hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+          Belum Log Masuk
+        </span>
+        <button
+          type="button"
+          id="btn-master-logout"
+          onclick="masterLogout()"
+          class="hidden px-2.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-[11px] font-extrabold text-white transition"
+        >
+          Log Keluar
+        </button>
+      </div>
+    </div>
+
+    <!-- Banner Makluman Aliran Wajib -->
+    <div id="portal-alert" class="hidden max-w-[1600px] mx-auto mt-2 rounded-xl px-3.5 py-2 text-xs font-bold bg-amber-400 text-slate-950"></div>
+  </header>
+
+  <!-- PANEL SETUP PANTAS (URL CODE.GS TUNGGAL & PEMUAT FAIL LUAR TALIAN) -->
+  <section id="setup-drawer" class="hidden bg-slate-900 text-white border-b border-slate-700 px-4 py-4">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+      <!-- Kiri: Simpan 1 URL Code.gs untuk Kedua-dua Fasa 1 & Fasa 5 -->
+      <div class="rounded-2xl bg-slate-800/90 border border-slate-700 p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-amber-300 uppercase tracking-wider text-[11px]">Langkah A — Sambung URL Web App (Code.gs)</span>
+          <span id="url-status-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 font-bold">Belum Diset</span>
+        </div>
+        <p class="text-[11px] text-slate-300">
+          Masukkan URL <code class="text-amber-200">.../exec</code> daripada Google Apps Script sekali sahaja di sini. Ia akan diselaraskan secara automatik ke <strong>Fasa 1 (E-mel/Log Masuk)</strong> dan <strong>Fasa 5 (Google Sheets 2-Hala)</strong>.
+        </p>
+        <div class="flex gap-2">
+          <input
+            type="url"
+            id="unified-webapp-url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="flex-1 rounded-xl bg-slate-950 border border-slate-600 px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400"
+          />
+          <button type="button" onclick="saveUnifiedUrl()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold shrink-0">
+            Simpan URL
+          </button>
+        </div>
+      </div>
+
+      <!-- Kanan: Pemuat Fail Fasa Jika Diuji Tanpa Pelayan Web (Pratonton / file://) -->
+      <div class="rounded-2xl bg-slate-800/90 border border-slate-700 p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold text-emerald-300 uppercase tracking-wider text-[11px]">Langkah B — Uji Terus Tanpa Pelayan (Pilihan)</span>
+          <span id="loaded-files-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 font-bold">Mod Folder Web</span>
+        </div>
+        <p class="text-[11px] text-slate-300">
+          Jika semua fail berada dalam <strong>1 folder pelayan web</strong> (GitHub Pages / Netlify / Live Server), sistem berjalan automatik. Jika anda mahu menguji di sini atau tanpa pelayan, pilih ke-5 fail <code class="text-emerald-200">fasa1..fasa5.html</code> serentak:
+        </p>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <label class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold cursor-pointer inline-block">
+            📂 Pilih 5 Fail HTML Fasa
+            <input type="file" id="multi-phase-files" accept=".html" multiple class="hidden" onchange="handleLocalPhaseFiles(event)" />
+          </label>
+          <button type="button" onclick="toggleSetupDrawer(false)" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold">
+            Tutup Panel
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANDUAN VISUAL JIKA FAIL FASA BELUM DILETAKKAN DALAM FOLDER YANG SAMA -->
+  <section id="missing-folder-guide" class="hidden flex-1 bg-slate-100 p-4 sm:p-8 overflow-y-auto">
+    <div class="max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-blue-900 text-amber-300 text-[10px] font-extrabold uppercase tracking-widest">
+            Seni Bina Modular • Anti-Ralat
+          </span>
+          <h1 class="text-lg sm:text-xl font-black text-slate-900 mt-2">
+            Portal Induk Sedia Menghubungkan Fasa 1 Hingga Fasa 5
+          </h1>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Fail <code class="font-mono font-bold text-blue-800">fasa1_auth.html</code> hingga <code class="font-mono font-bold text-blue-800">fasa5_pentadbiran_sheets.html</code> belum dikesan dalam folder URL yang sama dengan pratonton ini.
+          </p>
+        </div>
+        <label class="px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow-lg cursor-pointer shrink-0">
+          📂 Muat Naik 5 Fail Fasa Untuk Uji Sekarang
+          <input type="file" accept=".html" multiple class="hidden" onchange="handleLocalPhaseFiles(event)" />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+          <span class="inline-block px-2 py-0.5 rounded bg-slate-900 text-amber-300 font-black text-[10px]">LANGKAH 1</span>
+          <h3 class="font-extrabold text-slate-900">Simpan 6 Fail HTML Dalam 1 Folder</h3>
+          <p class="text-slate-600 leading-relaxed">
+            Muat turun dan letakkan <code class="font-bold">index.html</code> bersama <code class="font-bold">fasa1_auth.html</code>, <code class="font-bold">fasa2_dashboard.html</code>, <code class="font-bold">fasa3_permohonan.html</code>, <code class="font-bold">fasa4_borang_penyata.html</code>, dan <code class="font-bold">fasa5_pentadbiran_sheets.html</code> di dalam satu folder.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+          <span class="inline-block px-2 py-0.5 rounded bg-blue-800 text-white font-black text-[10px]">LANGKAH 2</span>
+          <h3 class="font-extrabold text-slate-900">Pasang 1 Fail Code.gs di Google Sheets</h3>
+          <p class="text-slate-600 leading-relaxed">
+            Buka Google Sheets &rarr; <em>Extensions &rarr; Apps Script</em> &rarr; tampal kod daripada fail <code class="font-bold">Code.gs</code>, jalankan <code class="font-bold">setupPangkalanDataBaru</code>, dan <em>Deploy as Web App (Anyone)</em>.
+          </p>
+        </div>
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
+          <span class="inline-block px-2 py-0.5 rounded bg-emerald-700 text-white font-black text-[10px]">LANGKAH 3</span>
+          <h3 class="font-extrabold text-slate-900">Buka Melalui Live Server / GitHub Pages</h3>
+          <p class="text-slate-600 leading-relaxed">
+            Jalankan folder menggunakan <strong>VS Code Live Server</strong> atau muat naik terus folder ke <strong>Netlify Drop / GitHub Pages</strong>. Klik <strong>⚙️ Setup &amp; Fail</strong> di atas untuk simpan URL <code class="font-bold">/exec</code> anda.
+          </p>
+        </div>
+      </div>
+
+      <!-- Status Semasa Storan Kongsi Peranti Ini -->
+      <div id="shared-storage-summary" class="rounded-2xl bg-blue-50 border border-blue-200 p-4 text-xs text-blue-950"></div>
+    </div>
+  </section>
+
+  <!-- RUANG KERJA MODUL AKTIF -->
+  <iframe id="workspace-frame" title="Ruang Kerja Modul MySTEP 2.0 BPPP"></iframe>
+
+  <script>
+    const SESSION_KEY = 'mystep_bppp_f1_session';
+    const STATE_KEY = 'mystep_bppp_f2_state';
+    const EMAIL_EP_KEY = 'mystep_bppp_email_endpoint';
+    const SHEETS_EP_KEY = 'mystep_bppp_sheets_endpoint';
+
+    const PHASE_FILES = {
+      fasa1: { file: 'fasa1_auth.html', label: 'Fasa 1: Log Masuk & Direktori Awal' },
+      fasa2: { file: 'fasa2_dashboard.html', label: 'Fasa 2: Papan Pemuka Analitik' },
+      fasa3: { file: 'fasa3_permohonan.html', label: 'Fasa 3: Permohonan Cuti & Kamera MC' },
+      fasa4: { file: 'fasa4_borang_penyata.html', label: 'Fasa 4: Borang Rasmi A4 & Penyata' },
+      fasa5: { file: 'fasa5_pentadbiran_sheets.html', label: 'Fasa 5: Direktori, Pindaan & Google Sheets' }
+    };
+
+    let currentPhase = 'fasa1';
+    let folderFilesAvailable = false;
+    let memoryPhaseHtml = {}; // Untuk ujian terus melalui muat naik fail (.html)
+    let pendingSubAction = null;
+
+    function showPortalAlert(msg) {
+      const el = document.getElementById('portal-alert');
+      if (!el) return;
+      if (!msg) {
+        el.classList.add('hidden');
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function getSessionAccount() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (raw) {
+          const acc = JSON.parse(raw);
+          if (acc && acc.specialCode) return acc;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function getSharedState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) return JSON.parse(raw) || {};
+      } catch (e) {}
+      return {};
+    }
+
+    // Semak status aliran keselamatan: Belum Log Masuk -> Wajib Isi Direktori -> Akses Penuh
+    function getWorkflowStatus() {
+      const acc = getSessionAccount();
+      if (!acc) return { state: 'NEED_AUTH', acc: null };
+
+      const isAdmin = String(acc.role || '').toUpperCase() === 'PENTADBIR' || Boolean(acc.isDummyAdmin);
+      if (isAdmin) return { state: 'READY', acc, isAdmin: true };
+
+      const st = getSharedState();
+      const officers = Array.isArray(st.officers) ? st.officers : [];
+      const emailLower = String(acc.email || '').trim().toLowerCase();
+      const code = String(acc.officerCode || '').trim();
+      const hasProfile = officers.some(o =>
+        (code && o.code === code) ||
+        (emailLower && String(o.email || '').trim().toLowerCase() === emailLower)
+      );
+
+      if (acc.needsDirectoryOnboarding === true || acc.profileCompleted === false || !hasProfile) {
+        return { state: 'NEED_DIRECTORY', acc, isAdmin: false };
+      }
+      return { state: 'READY', acc, isAdmin: false };
+    }
+
+    function updateMasterHeader() {
+      const wf = getWorkflowStatus();
+      const pill = document.getElementById('session-pill');
+      const logoutBtn = document.getElementById('btn-master-logout');
+
+      if (wf.state === 'NEED_AUTH') {
+        pill.textContent = '🔒 Belum Log Masuk';
+        pill.className = 'hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-xl bg-white/10 text-slate-300 border border-white/15';
+        logoutBtn.classList.add('hidden');
+        showPortalAlert('');
+      } else if (wf.state === 'NEED_DIRECTORY') {
+        pill.textContent = `⚠️ Wajib Isi Direktori: ${wf.acc.name || wf.acc.specialCode}`;
+        pill.className = 'hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-400/25 text-amber-200 border border-amber-300/40';
+        logoutBtn.classList.remove('hidden');
+        showPortalAlert('Langkah Wajib Pegawai Baharu: Sila lengkapkan dan simpan Direktori Pegawai anda terlebih dahulu sebelum membuka modul lain.');
+      } else {
+        pill.textContent = `✓ ${wf.acc.name || wf.acc.specialCode} (${wf.isAdmin ? 'Pentadbir' : ('Kod ' + (wf.acc.officerCode || 'Pegawai'))})`;
+        pill.className = 'hidden sm:inline-block text-[11px] font-bold px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/30';
+        logoutBtn.classList.remove('hidden');
+        showPortalAlert('');
+      }
+
+      ['fasa1', 'fasa2', 'fasa3', 'fasa4', 'fasa5'].forEach(p => {
+        const btn = document.getElementById('nav-' + p);
+        if (!btn) return;
+        const allowed =
+          wf.state === 'READY' ||
+          (wf.state === 'NEED_AUTH' && p === 'fasa1') ||
+          (wf.state === 'NEED_DIRECTORY' && (p === 'fasa1' || p === 'fasa5'));
+
+        if (currentPhase === p) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition phase-pill-active';
+        } else if (!allowed) {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white/5 text-slate-400 phase-pill-locked';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-white/10 hover:bg-white/20 text-white';
+        }
+      });
+
+      renderStorageSummary();
+    }
+
+    function openPhase(phaseKey, subAction = null) {
+      const wf = getWorkflowStatus();
+      if (wf.state === 'NEED_AUTH' && phaseKey !== 'fasa1') {
+        showPortalAlert('Sila log masuk menggunakan Kod Pegawai / Pentadbir pada Fasa 1 terlebih dahulu.');
+        phaseKey = 'fasa1';
+      } else if (wf.state === 'NEED_DIRECTORY' && phaseKey !== 'fasa1' && phaseKey !== 'fasa5') {
+        showPortalAlert('Akses dikunci: Pegawai baharu wajib melengkapkan Direktori Pegawai terlebih dahulu.');
+        phaseKey = 'fasa1';
+      }
+
+      currentPhase = phaseKey;
+      pendingSubAction = subAction;
+      updateMasterHeader();
+
+      const frame = document.getElementById('workspace-frame');
+      const guide = document.getElementById('missing-folder-guide');
+      const targetFile = PHASE_FILES[phaseKey]?.file || 'fasa1_auth.html';
+
+      if (memoryPhaseHtml[targetFile]) {
+        guide.classList.add('hidden');
+        frame.classList.remove('hidden');
+        frame.removeAttribute('src');
+        frame.srcdoc = memoryPhaseHtml[targetFile];
+        return;
+      }
+
+      if (folderFilesAvailable) {
+        guide.classList.add('hidden');
+        frame.classList.remove('hidden');
+        frame.removeAttribute('srcdoc');
+        frame.src = './' + targetFile;
+        return;
+      }
+
+      frame.classList.add('hidden');
+      guide.classList.remove('hidden');
+    }
+
+    // Sambungkan peristiwa antara iframe Fasa 1-5 dengan Portal Induk
+    document.getElementById('workspace-frame').addEventListener('load', function () {
+      let win = null;
+      try { win = this.contentWindow; } catch (e) { return; }
+      if (!win) return;
+
+      // Dengar pengesahan log masuk & simpanan direktori daripada Fasa 1
+      try {
+        win.addEventListener('mystep:authenticated', () => {
+          updateMasterHeader();
+          const wf = getWorkflowStatus();
+          if (wf.state === 'READY' && currentPhase === 'fasa1') {
+            setTimeout(() => openPhase('fasa2'), 350);
+          }
+        });
+
+        win.addEventListener('mystep:logged-out', () => {
+          updateMasterHeader();
+          if (currentPhase !== 'fasa1') openPhase('fasa1');
+        });
+      } catch (e) {}
+
+      // Sambungkan menu kiri dalam Fasa 2 terus ke Fasa 3, Fasa 4 & Fasa 5
+      try {
+        if (currentPhase === 'fasa2' && typeof win.f2SwitchPanel === 'function') {
+          const origSwitch = win.f2SwitchPanel;
+          win.f2SwitchPanel = function (panelId) {
+            if (panelId === 'permohonan') return openPhase('fasa3', { fn: 'f3SwitchView', arg: 'permohonan' });
+            if (panelId === 'kalendar') return openPhase('fasa3', { fn: 'f3SwitchView', arg: 'kalendar' });
+            if (panelId === 'daftar') return openPhase('fasa4', { fn: 'f4SwitchTab', arg: 'daftar' });
+            if (panelId === 'penyata') return openPhase('fasa4', { fn: 'f4SwitchTab', arg: 'penyata' });
+            if (panelId === 'pegawai') return openPhase('fasa5', { fn: 'f5SwitchTab', arg: 'pegawai' });
+            if (panelId === 'sheets') return openPhase('fasa5', { fn: 'f5SwitchTab', arg: 'sheets' });
+            return origSwitch.call(win, panelId);
+          };
+        }
+      } catch (e) {}
+
+      // Jalankan sub-tab sasaran jika dipanggil dari menu Fasa 2
+      if (pendingSubAction && typeof win[pendingSubAction.fn] === 'function') {
+        try { win[pendingSubAction.fn](pendingSubAction.arg); } catch (e) {}
+        pendingSubAction = null;
+      }
+
+      updateMasterHeader();
+    });
+
+    function masterLogout() {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+      updateMasterHeader();
+      openPhase('fasa1');
+    }
+
+    function toggleSetupDrawer(force) {
+      const el = document.getElementById('setup-drawer');
+      const open = typeof force === 'boolean' ? force : el.classList.contains('hidden');
+      el.classList.toggle('hidden', !open);
+    }
+
+    function syncSavedUrlUi() {
+      let url = '';
+      try {
+        url = localStorage.getItem(SHEETS_EP_KEY) || localStorage.getItem(EMAIL_EP_KEY) || '';
+      } catch (e) {}
+      const inp = document.getElementById('unified-webapp-url');
+      const pill = document.getElementById('url-status-pill');
+      if (inp && url) inp.value = url;
+      if (pill) {
+        const ok = url.startsWith('https://script.google.com/') && url.includes('/exec');
+        pill.textContent = ok ? '✓ Tersambung' : 'Belum Diset';
+        pill.className = ok
+          ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold'
+          : 'text-[10px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-300 font-bold';
+      }
+    }
+
+    function saveUnifiedUrl() {
+      const url = (document.getElementById('unified-webapp-url')?.value || '').trim();
+      if (!url.startsWith('https://script.google.com/') || !url.includes('/exec')) {
+        showPortalAlert('URL Web App mestilah bermula dengan https://script.google.com/macros/s/.../exec');
+        return;
+      }
+      try {
+        localStorage.setItem(EMAIL_EP_KEY, url);
+        localStorage.setItem(SHEETS_EP_KEY, url);
+      } catch (e) {}
+      syncSavedUrlUi();
+      showPortalAlert('');
+      openPhase(currentPhase);
+    }
+
+    function handleLocalPhaseFiles(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      let loaded = 0;
+
+      files.forEach(file => {
+        const lower = file.name.toLowerCase();
+        let matchedKey = null;
+        Object.values(PHASE_FILES).forEach(cfg => {
+          if (lower === cfg.file.toLowerCase() || lower.includes(cfg.file.replace('.html', ''))) {
+            matchedKey = cfg.file;
+          }
+        });
+        if (!matchedKey) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          memoryPhaseHtml[matchedKey] = String(ev.target.result || '');
+          loaded++;
+          const count = Object.keys(memoryPhaseHtml).length;
+          document.getElementById('loaded-files-pill').textContent = `${count}/5 Fail Dimuat`;
+          document.getElementById('portal-mode-badge').textContent = `${count}/5 Modul Aktif`;
+          if (loaded === files.length) {
+            toggleSetupDrawer(false);
+            const wf = getWorkflowStatus();
+            openPhase(wf.state === 'READY' ? 'fasa2' : 'fasa1');
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    function renderStorageSummary() {
+      const box = document.getElementById('shared-storage-summary');
+      if (!box) return;
+      const st = getSharedState();
+      const wf = getWorkflowStatus();
+      const empCount = Array.isArray(st.officers) ? st.officers.length : 0;
+      const recCount = Array.isArray(st.records) ? st.records.length : 0;
+      const urlSaved = Boolean((localStorage.getItem(SHEETS_EP_KEY) || localStorage.getItem(EMAIL_EP_KEY) || '').includes('/exec'));
+      box.innerHTML = `
+        <div class="font-extrabold mb-1">Status Data Kongsi Semasa Dalam Pelayar Ini:</div>
+        <div class="flex flex-wrap gap-4 text-[11px]">
+          <span>👤 Sesi: <strong>${wf.acc ? (wf.acc.name || wf.acc.specialCode) : 'Tiada Sesi Aktif'}</strong></span>
+          <span>🪪 Pegawai Berdaftar: <strong>${empCount} orang</strong></span>
+          <span>📝 Rekod Cuti: <strong>${recCount} rekod</strong></span>
+          <span>☁️ URL Code.gs: <strong>${urlSaved ? 'Telah Disimpan' : 'Belum Disimpan'}</strong></span>
+        </div>
+      `;
+    }
+
+    async function checkFolderFiles() {
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        try {
+          const res = await fetch('./fasa1_auth.html', { method: 'HEAD', cache: 'no-store' });
+          if (res.ok) folderFilesAvailable = true;
+        } catch (e) {
+          folderFilesAvailable = false;
+        }
+      }
+      syncSavedUrlUi();
+      const wf = getWorkflowStatus();
+      openPhase(wf.state === 'READY' ? 'fasa2' : 'fasa1');
+    }
+
+    window.addEventListener('storage', () => updateMasterHeader());
+    window.addEventListener('DOMContentLoaded', checkFolderFiles);
+  </script>
+</body>
+</html>

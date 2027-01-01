@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<!-- Fasa 1: Log Masuk Kod Sementara, OTP E-mel, Kemaskini Kod 6 Aksara & Direktori Awal — MySTEP 2.0 BPPP -->
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fasa 1 — Log Masuk Kod Sementara | MySTEP 2.0 BPPP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: linear-gradient(125deg, #e8eef9 0%, #f5efe6 35%, #e6f4f1 70%, #ede9fe 100%);
+      min-height: 100vh;
+      color: #0f172a;
+    }
+    .corporate-header {
+      background: linear-gradient(135deg, #091326 0%, #102347 58%, #163263 100%);
+      border-bottom: 2px solid rgba(212, 175, 55, 0.55);
+    }
+    .corporate-btn {
+      background: linear-gradient(135deg, #0f254a 0%, #1d3f7a 100%);
+    }
+    .temp-code-input { letter-spacing: 0.22em; }
+    .passport-frame { aspect-ratio: 35 / 45; object-fit: cover; background: #e2e8f0; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6">
+  <main class="w-full max-w-md bg-white/95 rounded-3xl border border-white shadow-2xl overflow-hidden">
+    <div class="corporate-header text-white px-6 py-7 text-center space-y-2.5">
+      <div class="w-20 h-16 rounded-2xl bg-white p-1.5 border border-amber-400 mx-auto flex items-center justify-center">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Coat_of_arms_of_Malaysia.svg/320px-Coat_of_arms_of_Malaysia.svg.png"
+          alt="Jata Negara"
+          class="w-full h-full object-contain"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+        />
+        <span class="hidden font-black text-xs text-slate-900">JATA</span>
+      </div>
+      <p class="text-[10px] font-extrabold tracking-[0.2em] text-amber-300 uppercase">BERSEKUTU BERTAMBAH MUTU</p>
+      <h1 class="text-lg font-black tracking-tight">SELAMAT DATANG MySTEP</h1>
+      <p class="text-xs text-slate-200">Bahagian Perdagangan Pengedaran dan Perniagaan</p>
+    </div>
+
+    <div class="p-6 space-y-4">
+      <div id="f1-banner" class="hidden rounded-2xl px-4 py-3 text-xs font-semibold border"></div>
+
+      <!-- Paparan Log Masuk Utama -->
+      <section id="f1-view-login" class="space-y-4">
+        <form onsubmit="f1HandleLogin(event)" class="space-y-4">
+          <div>
+            <label for="f1-temp-code" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">
+              KOD PEGAWAI / PENTADBIR
+            </label>
+            <div class="flex items-stretch rounded-2xl border-2 border-slate-200 bg-slate-50 focus-within:bg-white focus-within:border-[#1d3f7a] overflow-hidden">
+              <span class="px-4 flex items-center bg-slate-900 text-amber-300 text-sm font-black tracking-widest select-none">BPPP-</span>
+              <input
+                type="text"
+                id="f1-temp-code"
+                maxlength="6"
+                placeholder="ADM999"
+                oninput="f1SanitizeSixCodeInput(this)"
+                class="w-full bg-transparent focus:outline-none px-3.5 py-3 text-center text-sm font-black text-slate-900 temp-code-input"
+                required
+              />
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">
+              Ujian Pentadbir: taip <strong>ADM999</strong> (menjadi <strong>BPPP-ADM999</strong>).
+            </p>
+          </div>
+          <button type="submit" id="f1-btn-login" class="w-full py-3 rounded-2xl corporate-btn text-white text-sm font-extrabold shadow">
+            🔐 Masuk Sistem
+          </button>
+        </form>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+          <button type="button" onclick="f1SwitchView('forgot')" class="font-bold text-[#1d3f7a] hover:underline">Terlupa / Minta Kod Baru?</button>
+          <button type="button" onclick="f1SwitchView('register')" class="font-bold text-slate-600 hover:underline">Daftar Kod Akaun</button>
+        </div>
+      </section>
+
+      <!-- Pemulihan OTP E-mel -->
+      <section id="f1-view-forgot" class="hidden space-y-3">
+        <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-3 text-xs text-indigo-950">
+          Masukkan e-mel berdaftar untuk menerima OTP 6 digit melalui Web App (<code>Code.gs</code>).
+        </div>
+        <form onsubmit="f1HandleSendOtp(event)" class="space-y-3">
+          <input type="email" id="f1-recovery-email" placeholder="nama@kpdn.gov.my" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-semibold" required />
+          <button type="submit" id="f1-btn-send-otp" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Hantar OTP</button>
+        </form>
+        <form id="f1-verify-form" onsubmit="f1HandleVerifyOtp(event)" class="hidden space-y-3 pt-2 border-t">
+          <input type="text" id="f1-otp-input" maxlength="6" placeholder="000000" class="w-full rounded-xl border-2 border-amber-300 px-3.5 py-2.5 text-center text-sm font-black tracking-[0.35em]" required />
+          <button type="submit" id="f1-btn-verify-otp" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">Sahkan OTP</button>
+        </form>
+        <button type="button" onclick="f1SwitchView('login')" class="text-xs font-bold text-slate-600 hover:underline">&larr; Kembali ke Log Masuk</button>
+      </section>
+
+      <!-- Tetapan Kod Kekal Baharu -->
+      <section id="f1-view-set-new-code" class="hidden space-y-3">
+        <div class="rounded-2xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950">
+          <p class="font-extrabold">Wajib Kemaskini Kod Baharu (6 Kod)</p>
+          <p id="f1-pending-temp-info" class="text-[11px] mt-0.5"></p>
+        </div>
+        <form onsubmit="f1HandleSaveNewCode(event)" class="space-y-3">
+          <input type="text" id="f1-new-code-1" maxlength="6" placeholder="6 KOD (1/2)" oninput="f1SanitizeSixCodeInput(this)" class="w-full rounded-xl border-2 border-slate-300 px-3 py-2.5 text-center text-sm font-black temp-code-input" required />
+          <input type="text" id="f1-new-code-2" maxlength="6" placeholder="6 KOD (2/2)" oninput="f1SanitizeSixCodeInput(this)" class="w-full rounded-xl border-2 border-slate-300 px-3 py-2.5 text-center text-sm font-black temp-code-input" required />
+          <button type="submit" id="f1-btn-save-new-code" class="w-full py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-extrabold">✓ Simpan Kod Baharu</button>
+        </form>
+        <button type="button" onclick="f1SwitchView('login')" class="text-xs font-bold text-slate-600 hover:underline">&larr; Batal</button>
+      </section>
+
+      <!-- Direktori Awal Pegawai Baharu -->
+      <section id="f1-view-directory" class="hidden space-y-3">
+        <div class="rounded-2xl bg-blue-50 border border-blue-200 p-3 text-xs text-blue-950">
+          <p class="font-extrabold">Langkah Wajib: Lengkapkan Direktori Pegawai</p>
+        </div>
+        <form onsubmit="f1HandleDirectorySubmit(event)" class="space-y-2.5">
+          <input type="text" id="f1-dir-name" oninput="this.value=this.value.toUpperCase()" placeholder="NAMA PENUH" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" required />
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="f1-dir-ic" maxlength="14" oninput="f1HandleDirIcInput(this)" placeholder="041030-06-0457" class="col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" required />
+            <input type="text" id="f1-dir-code" maxlength="4" readonly placeholder="0457" class="rounded-xl border border-slate-300 bg-slate-100 px-2 py-2 text-xs font-black text-center" required />
+          </div>
+          <select id="f1-dir-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+            <option value="Setara Ijazah">Setara Ijazah</option>
+            <option value="Setara Diploma" selected>Setara Diploma</option>
+            <option value="Setara SPM">Setara SPM</option>
+          </select>
+          <input type="text" id="f1-dir-position" value="PEMBANTU PENYELARAS PROGRAM" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" required />
+          <button type="submit" class="w-full py-2.5 rounded-xl corporate-btn text-white text-xs font-extrabold">💾 Simpan Direktori &amp; Masuk</button>
+        </form>
+      </section>
+
+      <!-- Pendaftaran Akaun Baharu -->
+      <section id="f1-view-register" class="hidden space-y-3">
+        <form onsubmit="f1HandleRegister(event)" class="space-y-2.5">
+          <input type="text" id="f1-reg-name" placeholder="NAMA PENUH PEGAWAI" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" required />
+          <input type="email" id="f1-reg-email" placeholder="pegawai@kpdn.gov.my" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold" required />
+          <select id="f1-reg-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold">
+            <option value="SETARA_SPM">Setara SPM</option>
+            <option value="SETARA_DIPLOMA">Setara Diploma</option>
+            <option value="SETARA_IJAZAH">Setara Ijazah</option>
+          </select>
+          <button type="submit" id="f1-btn-register" class="w-full py-2.5 rounded-xl bg-blue-700 text-white text-xs font-extrabold">Hantar Permohonan</button>
+        </form>
+        <button type="button" onclick="f1SwitchView('login')" class="text-xs font-bold text-slate-600 hover:underline">&larr; Kembali ke Log Masuk</button>
+      </section>
+
+      <!-- Sesi Aktif -->
+      <section id="f1-view-session" class="hidden space-y-3">
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs text-emerald-950 space-y-1">
+          <div class="font-black text-emerald-800 uppercase text-[10px]">Sesi Aktif</div>
+          <p id="f1-session-name" class="text-sm font-black text-slate-900"></p>
+          <p id="f1-session-role" class="text-[11px] font-bold"></p>
+        </div>
+        <button type="button" onclick="f1Logout()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Log Keluar</button>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const F1_CONFIG = {
+      sessionStorageKey: 'mystep_bppp_f1_session',
+      sharedStateKey: 'mystep_bppp_f2_state',
+      endpointOverrideKey: 'mystep_bppp_email_endpoint',
+      dummyAdminCode: 'BPPP-ADM999'
+    };
+    let f1RecoveryEmail = '';
+    let f1PendingAccount = null;
+    let f1PendingTempCode = '';
+
+    function f1SanitizeSixCodeInput(el) {
+      el.value = String(el.value || '').toUpperCase().replace(/^BPPP-/, '').replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    }
+    function f1GetEndpoint() {
+      try {
+        return (localStorage.getItem(F1_CONFIG.endpointOverrideKey) || localStorage.getItem('mystep_bppp_sheets_endpoint') || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+    function f1Banner(msg, type = 'info') {
+      const el = document.getElementById('f1-banner');
+      const map = {
+        info: 'bg-blue-50 text-blue-900 border-blue-200',
+        success: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+        error: 'bg-rose-50 text-rose-800 border-rose-300'
+      };
+      el.className = `rounded-2xl px-4 py-3 text-xs font-semibold border ${map[type] || map.info}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function f1SwitchView(v) {
+      document.getElementById('f1-banner').classList.add('hidden');
+      ['login', 'forgot', 'set-new-code', 'directory', 'register', 'session'].forEach(k => {
+        document.getElementById('f1-view-' + k)?.classList.toggle('hidden', k !== v);
+      });
+    }
+    function f1RenderSession(acc) {
+      document.getElementById('f1-session-name').textContent = acc.name || acc.specialCode;
+      document.getElementById('f1-session-role').textContent = `${acc.role || 'PEGAWAI'} • ${acc.specialCode}`;
+    }
+    async function f1Api(payload) {
+      const ep = f1GetEndpoint();
+      if (!ep.startsWith('https://script.google.com/')) {
+        throw new Error('URL Web App (Code.gs) belum diset di Setup & Fail.');
+      }
+      const res = await fetch(ep, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = JSON.parse(await res.text());
+      if (!data.ok) throw new Error(data.error || 'Permintaan gagal.');
+      return data;
+    }
+    async function f1HandleLogin(e) {
+      e.preventDefault();
+      const suffix = document.getElementById('f1-temp-code').value.trim().toUpperCase();
+      if (suffix.length !== 6) return f1Banner('Masukkan tepat 6 aksara selepas BPPP-.', 'error');
+      const code = 'BPPP-' + suffix;
+      if (code === F1_CONFIG.dummyAdminCode) {
+        const acc = {
+          name: 'PENTADBIR BPPP',
+          role: 'PENTADBIR',
+          email: 'pentadbir@kpdn.gov.my',
+          specialCode: code,
+          isDummyAdmin: true,
+          profileCompleted: true
+        };
+        sessionStorage.setItem(F1_CONFIG.sessionStorageKey, JSON.stringify(acc));
+        f1RenderSession(acc);
+        f1SwitchView('session');
+        window.dispatchEvent(new CustomEvent('mystep:authenticated', { detail: acc }));
+        return;
+      }
+      try {
+        const data = await f1Api({ action: 'verifySpecialCode', code });
+        const acc = data.account;
+        if (acc.isTemporary !== false) {
+          f1PendingAccount = acc;
+          f1PendingTempCode = code;
+          document.getElementById('f1-pending-temp-info').textContent = `Kod sementara ${code} disahkan. Tetapkan 6 kod baharu.`;
+          return f1SwitchView('set-new-code');
+        }
+        sessionStorage.setItem(F1_CONFIG.sessionStorageKey, JSON.stringify(acc));
+        if (!acc.profileCompleted) return f1SwitchView('directory');
+        f1RenderSession(acc);
+        f1SwitchView('session');
+        window.dispatchEvent(new CustomEvent('mystep:authenticated', { detail: acc }));
+      } catch (err) {
+        f1Banner(err.message, 'error');
+      }
+    }
+    async function f1HandleSaveNewCode(e) {
+      e.preventDefault();
+      const c1 = document.getElementById('f1-new-code-1').value.trim();
+      const c2 = document.getElementById('f1-new-code-2').value.trim();
+      if (c1.length !== 6 || c1 !== c2) return f1Banner('Kod baharu mesti 6 aksara dan sepadan 2 kali.', 'error');
+      try {
+        const fullCode = 'BPPP-' + c1;
+        await f1Api({ action: 'setNewCode', email: f1PendingAccount?.email || '', tempCode: f1PendingTempCode, newCode: fullCode });
+        const acc = {
+          ...(f1PendingAccount || {}),
+          specialCode: fullCode,
+          isTemporary: false,
+          profileCompleted: false,
+          needsDirectoryOnboarding: true
+        };
+        sessionStorage.setItem(F1_CONFIG.sessionStorageKey, JSON.stringify(acc));
+        f1SwitchView('directory');
+        f1Banner('Kod baharu disimpan. Sila lengkapkan Direktori Pegawai.', 'success');
+      } catch (err) {
+        f1Banner(err.message, 'error');
+      }
+    }
+    function f1HandleDirIcInput(el) {
+      const d = el.value.replace(/\D/g, '').slice(0, 12);
+      el.value = d.length <= 6 ? d : d.length <= 8 ? `${d.slice(0,6)}-${d.slice(6)}` : `${d.slice(0,6)}-${d.slice(6,8)}-${d.slice(8)}`;
+      document.getElementById('f1-dir-code').value = d.length >= 4 ? d.slice(-4) : '';
+    }
+    async function f1HandleDirectorySubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('f1-dir-name').value.trim().toUpperCase();
+      const ic = document.getElementById('f1-dir-ic').value.trim();
+      const code = document.getElementById('f1-dir-code').value.trim();
+      const role = document.getElementById('f1-dir-role').value;
+      const position = document.getElementById('f1-dir-position').value.trim().toUpperCase();
+      if (code.length !== 4) return f1Banner('No. KP 12 digit wajib diisi.', 'error');
+      let st = { officers: [], records: [], amendments: [] };
+      try {
+        st = JSON.parse(localStorage.getItem(F1_CONFIG.sharedStateKey) || '{"officers":[],"records":[],"amendments":[]}');
+      } catch (err) {}
+      const profile = {
+        code,
+        name,
+        ic,
+        role,
+        position,
+        supervisor: 'ENCIK JUSNEY BIN HASSAN',
+        startDate: '2026-01-02',
+        endDate: '2026-12-31',
+        csQuota: 12,
+        email: f1PendingAccount?.email || ''
+      };
+      const officers = Array.isArray(st.officers) ? st.officers : [];
+      const idx = officers.findIndex(o => o.code === code);
+      if (idx >= 0) officers[idx] = profile;
+      else officers.push(profile);
+      localStorage.setItem(F1_CONFIG.sharedStateKey, JSON.stringify({ ...st, officers, viewRole: code }));
+      const acc = {
+        ...(f1PendingAccount || {}),
+        name,
+        role,
+        officerCode: code,
+        profileCompleted: true,
+        needsDirectoryOnboarding: false
+      };
+      sessionStorage.setItem(F1_CONFIG.sessionStorageKey, JSON.stringify(acc));
+      f1RenderSession(acc);
+      f1SwitchView('session');
+      window.dispatchEvent(new CustomEvent('mystep:authenticated', { detail: acc }));
+    }
+    async function f1HandleSendOtp(e) {
+      e.preventDefault();
+      f1RecoveryEmail = document.getElementById('f1-recovery-email').value.trim().toLowerCase();
+      try {
+        await f1Api({ action: 'requestOtp', email: f1RecoveryEmail });
+        document.getElementById('f1-verify-form').classList.remove('hidden');
+        f1Banner('OTP dihantar ke e-mel.', 'success');
+      } catch (err) {
+        f1Banner(err.message, 'error');
+      }
+    }
+    async function f1HandleVerifyOtp(e) {
+      e.preventDefault();
+      const otp = document.getElementById('f1-otp-input').value.trim();
+      try {
+        await f1Api({ action: 'verifyOtpAndIssueCode', email: f1RecoveryEmail, otp });
+        f1Banner('Permohonan dihantar ke Pentadbir.', 'success');
+      } catch (err) {
+        f1Banner(err.message, 'error');
+      }
+    }
+    async function f1HandleRegister(e) {
+      e.preventDefault();
+      try {
+        await f1Api({
+          action: 'registerAndEmailCode',
+          name: document.getElementById('f1-reg-name').value.trim().toUpperCase(),
+          email: document.getElementById('f1-reg-email').value.trim().toLowerCase(),
+          role: document.getElementById('f1-reg-role').value
+        });
+        f1Banner('Pendaftaran dihantar untuk pengesahan Pentadbir.', 'success');
+      } catch (err) {
+        f1Banner(err.message, 'error');
+      }
+    }
+    function f1Logout() {
+      sessionStorage.removeItem(F1_CONFIG.sessionStorageKey);
+      f1SwitchView('login');
+      window.dispatchEvent(new CustomEvent('mystep:logged-out'));
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const acc = JSON.parse(sessionStorage.getItem(F1_CONFIG.sessionStorageKey) || 'null');
+        if (acc?.specialCode) {
+          f1RenderSession(acc);
+          f1SwitchView('session');
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

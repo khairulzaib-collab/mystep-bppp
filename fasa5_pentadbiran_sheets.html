@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<!-- Fasa 5: Direktori Pegawai, Penyelia, Kelulusan Pindaan & Segerak 2-Hala Google Sheets — MySTEP 2.0 BPPP -->
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fasa 5 — Pentadbiran, Pindaan &amp; Google Sheets | Rekod Cuti MySTEP 2.0 BPPP</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(29, 78, 216, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 92% 8%, rgba(217, 119, 6, 0.08) 0%, transparent 38%),
+        #f4f6fb;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .corporate-header {
+      background: linear-gradient(135deg, #091326 0%, #102347 58%, #163263 100%);
+      border-bottom: 1.5px solid rgba(212, 175, 55, 0.55);
+    }
+    .bento-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #0f254a 0%, #1d4ed8 100%);
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.24);
+    }
+    .passport-frame {
+      aspect-ratio: 35 / 45;
+      object-fit: cover;
+      background: #e2e8f0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Bar Kepala Fasa 5 -->
+  <header class="sticky top-0 z-40 corporate-header text-white shadow">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white p-1 border border-amber-400/70 flex items-center justify-center shrink-0">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Coat_of_arms_of_Malaysia.svg/240px-Coat_of_arms_of_Malaysia.svg.png"
+            alt="Jata Negara"
+            class="w-full h-full object-contain"
+            onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+          />
+          <span class="hidden w-full h-full items-center justify-center font-black text-[10px] text-slate-900">BPPP</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight">REKOD CUTI MySTEP 2.0 BPPP</h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/35">
+              Fasa 5 • Direktori, Pindaan &amp; Google Sheets
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300">Bahagian Perdagangan Pengedaran dan Perniagaan</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="f5-cloud-pill" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-white/10 text-slate-200 border border-white/15">
+          ☁️ Awan: Belum Disambung
+        </span>
+        <div class="flex items-center gap-1.5 bg-slate-950/70 border border-slate-700 rounded-xl px-2.5 py-1">
+          <span class="text-[10px] text-slate-400 font-bold">AKSES:</span>
+          <select id="f5-access-mode" onchange="f5HandleAccessModeChange(this.value)" class="bg-transparent text-xs font-extrabold text-amber-300 focus:outline-none cursor-pointer">
+            <option value="PENTADBIR" class="text-slate-900">Pentadbir BPPP</option>
+            <option value="PEGAWAI" class="text-slate-900">Pegawai MySTEP</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigasi Tab Fasa 5 -->
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 pb-2.5 pt-1 flex items-center gap-2 flex-wrap">
+      <button type="button" onclick="f5SwitchTab('pegawai')" id="f5-btn-pegawai" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold tab-active transition">
+        🪪 Direktori Pegawai &amp; Penyelia
+      </button>
+      <button type="button" onclick="f5SwitchTab('pindaan')" id="f5-btn-pindaan" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5">
+        <span>🔓 Notifikasi Pindaan</span>
+        <span id="f5-pending-badge" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">0</span>
+      </button>
+      <button type="button" onclick="f5SwitchTab('sheets')" id="f5-btn-sheets" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition">
+        ☁️ Google Sheets 2-Hala &amp; Code.gs
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-5 space-y-5 flex-1">
+    <!-- Banner Makluman -->
+    <div id="f5-banner" class="hidden rounded-2xl px-4 py-3 text-xs font-semibold border"></div>
+
+    <!-- ==================== TAB 1: DIREKTORI PEGAWAI & PENYELIA ==================== -->
+    <section id="f5-tab-pegawai" class="space-y-5">
+      <div id="f5-pegawai-readonly-note" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs text-amber-950 font-semibold">
+        🔒 Mod <strong>Pegawai MySTEP</strong>. Kemaskini direktori &amp; penyelia dikhaskan kepada <strong>Pentadbir BPPP</strong>.
+      </div>
+      <div id="f5-onboarding-note" class="hidden rounded-2xl bg-blue-50 border-2 border-blue-300 px-4 py-3.5 text-xs text-blue-950 space-y-1">
+        <p class="font-extrabold">📋 Tindakan Wajib Pegawai Baharu: Lengkapkan Direktori Pegawai Terlebih Dahulu</p>
+        <p class="text-[11px] text-blue-900">Pastikan Nama Penuh, No. KP (12 digit), Jawatan, Penyelia dan Tempoh Kontrak disimpan sebelum meneruskan permohonan cuti.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Borang Tambah / Kemaskini Pegawai -->
+        <div id="f5-officer-form-card" class="lg:col-span-5 bento-card p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300">Pendaftaran &amp; Kemaskini</span>
+              <h2 id="f5-form-title" class="text-base font-black text-slate-900 mt-1">Tambah Pegawai MySTEP Baharu</h2>
+            </div>
+            <button type="button" id="f5-btn-reset-form" onclick="f5ResetOfficerForm()" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+              Batal Edit
+            </button>
+          </div>
+
+          <form id="f5-officer-form" onsubmit="f5HandleOfficerSubmit(event)" class="space-y-3.5">
+            <input type="hidden" id="f5-edit-original-code" value="" />
+
+            <div class="flex items-center gap-4 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+              <img id="f5-form-photo-preview" src="" alt="Pasport" class="w-16 passport-frame rounded-xl border border-slate-300 shrink-0" />
+              <div class="space-y-1.5 flex-1">
+                <p class="text-xs font-extrabold text-slate-800">Foto Pasport (35:45)</p>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <label class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-extrabold cursor-pointer inline-block">
+                    📷 Pilih Foto
+                    <input type="file" id="f5-form-photo-input" accept="image/*" class="hidden" onchange="f5HandleFormPhotoChange(event)" />
+                  </label>
+                  <button type="button" onclick="f5ClearFormPhoto()" class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                    Buang
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label for="f5-emp-name" class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Nama Penuh Pegawai</label>
+              <input type="text" id="f5-emp-name" oninput="this.value=this.value.toUpperCase();f5RefreshAvatarFallback();" placeholder="NAMA PENUH" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" required />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label for="f5-emp-ic" class="block text-[11px] font-bold uppercase text-slate-700 mb-1">No. Kad Pengenalan</label>
+                <input type="text" id="f5-emp-ic" maxlength="14" oninput="f5HandleIcInput(this)" placeholder="041030-06-0457" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold" required />
+              </div>
+              <div>
+                <label for="f5-emp-code" class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Kod (4 Digit)</label>
+                <input type="text" id="f5-emp-code" maxlength="4" pattern="\d{4}" placeholder="0457" class="w-full rounded-xl border border-slate-300 bg-slate-100 px-2 py-2 text-xs font-black text-center" required />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="f5-emp-role" class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Taraf Lantikan</label>
+                <select id="f5-emp-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white">
+                  <option value="Setara Ijazah">Setara Ijazah</option>
+                  <option value="Setara Diploma" selected>Setara Diploma</option>
+                  <option value="Setara SPM">Setara SPM</option>
+                </select>
+              </div>
+              <div>
+                <label for="f5-emp-cs" class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Kuota CS (Hari)</label>
+                <input type="number" id="f5-emp-cs" min="1" max="60" value="12" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-extrabold" required />
+              </div>
+            </div>
+
+            <div>
+              <label for="f5-emp-position" class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Jawatan</label>
+              <input type="text" id="f5-emp-position" value="PEMBANTU PENYELARAS PROGRAM" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold uppercase" required />
+            </div>
+
+            <div>
+              <label for="f5-emp-supervisor" class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Ketua Bahagian / Penyelia</label>
+              <select id="f5-emp-supervisor" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold bg-white"></select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="f5-emp-start" class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Mula Kontrak</label>
+                <input type="date" id="f5-emp-start" value="2026-01-02" onchange="f5UpdateProRatePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold" required />
+              </div>
+              <div>
+                <label for="f5-emp-end" class="block text-[11px] font-bold uppercase text-slate-700 mb-1">Tamat Kontrak</label>
+                <input type="date" id="f5-emp-end" value="2026-12-31" onchange="f5UpdateProRatePreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold" required />
+              </div>
+            </div>
+
+            <div id="f5-prorate-preview" class="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 text-xs text-blue-950 font-semibold"></div>
+
+            <button type="submit" id="f5-btn-save-officer" class="w-full py-2.5 rounded-xl bg-[#0f254a] hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shadow transition">
+              💾 Simpan Pegawai MySTEP
+            </button>
+          </form>
+
+          <!-- Pengurusan Penyelia -->
+          <div class="pt-4 border-t border-slate-200 space-y-2.5">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-800">Senarai Pegawai Penyelia BPPP</h3>
+            <div class="flex gap-2">
+              <input type="text" id="f5-new-supervisor" oninput="this.value=this.value.toUpperCase()" placeholder="NAMA PENYELIA BAHARU" class="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold uppercase" />
+              <button type="button" onclick="f5AddSupervisor()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">+ Tambah</button>
+            </div>
+            <div id="f5-supervisor-chips" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+        </div>
+
+        <!-- Senarai Direktori Pegawai -->
+        <div class="lg:col-span-7 bento-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+            <h2 class="text-base font-black text-slate-900">
+              Senarai Pegawai MySTEP BPPP (<span id="f5-officer-count">0</span>)
+            </h2>
+            <input type="text" id="f5-officer-search" oninput="f5RenderOfficersList()" placeholder="Cari nama / kod / jawatan..." class="w-full sm:w-64 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold" />
+          </div>
+          <div id="f5-officers-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: NOTIFIKASI PINDAAN ==================== -->
+    <section id="f5-tab-pindaan" class="hidden space-y-5">
+      <div class="bento-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div>
+            <h2 class="text-base font-black text-slate-900">Senarai Notifikasi Permohonan Pindaan</h2>
+            <p class="text-xs text-slate-500">Meluluskan pindaan akan membuka kunci rekod berkaitan di Fasa 3 supaya pegawai boleh mengemaskini.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="f5-amend-filter" onchange="f5RenderAmendments()" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-white">
+              <option value="ALL">Semua</option>
+              <option value="PENDING">PENDING</option>
+              <option value="APPROVED">APPROVED</option>
+              <option value="REJECTED">REJECTED</option>
+            </select>
+            <button type="button" id="f5-btn-approve-all" onclick="f5ApproveAllAmendments()" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold">
+              ✓ Luluskan Semua Pending
+            </button>
+          </div>
+        </div>
+        <div id="f5-amendments-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: GOOGLE SHEETS 2-HALA ==================== -->
+    <section id="f5-tab-sheets" class="hidden space-y-5">
+      <div class="bento-card p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-black text-slate-900">Integrasi Google Sheets 2-Hala (Code.gs)</h2>
+          <p class="text-xs text-slate-500">Menyelaraskan <strong>1_RINGKASAN_CUTI</strong>, <strong>2_DIREKTORI_PEGAWAI</strong>, <strong>3_REKOD_PERMOHONAN</strong>, <strong>4_PINDAAN_REKOD</strong> &amp; <strong>_DATA_IMEJ_SISTEM</strong>.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="url" id="f5-sheet-url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs font-semibold" />
+          <button type="button" onclick="f5SaveSheetUrl()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">
+            Simpan URL
+          </button>
+        </div>
+
+        <div id="f5-sync-meta" class="rounded-2xl bg-blue-50 border border-blue-200 p-3.5 text-xs text-blue-950"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="f5-btn-push" onclick="f5PushAllToSheets()" class="py-3 px-4 rounded-2xl bg-[#0f254a] hover:bg-blue-800 text-white text-xs font-extrabold transition">
+            ☁️ Hantar Semua ke Sheet (Push)
+          </button>
+          <button type="button" id="f5-btn-pull" onclick="f5PullFromSheets()" class="py-3 px-4 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold transition">
+            📥 Tarik Data dari Sheet (Pull)
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const F5_STORAGE_KEY = 'mystep_bppp_f2_state';
+    const F5_SESSION_KEY = 'mystep_bppp_f1_session';
+    const F5_ENDPOINT_KEY = 'mystep_bppp_sheets_endpoint';
+    const F5_EMAIL_ENDPOINT_KEY = 'mystep_bppp_email_endpoint';
+
+    let f5State = {
+      activeTab: 'pegawai',
+      accessMode: 'PENTADBIR',
+      onboardingRequired: false,
+      sessionEmail: '',
+      sessionOfficerCode: '',
+      sheetUrl: '',
+      lastSyncedAt: '',
+      lastSheetName: '',
+      supervisors: ['ENCIK JUSNEY BIN HASSAN', 'PUAN NORAZLINA BINTI ABDUL RAHMAN'],
+      officers: [
+        {
+          code: '0457',
+          name: 'MUHAMAD KHAIRUL IKHWAN BIN MOHD ZAIB',
+          ic: '041030-06-0457',
+          role: 'Setara Diploma',
+          position: 'PEMBANTU PENYELARAS PROGRAM',
+          supervisor: 'ENCIK JUSNEY BIN HASSAN',
+          startDate: '2026-02-03',
+          endDate: '2026-12-31',
+          csQuota: 12,
+          photo: ''
+        }
+      ],
+      records: [],
+      amendments: []
+    };
+
+    let f5FormPhotoDataUrl = '';
+    let f5Busy = false;
+
+    function f5Esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function f5FmtDate(iso) {
+      if (!iso) return '-';
+      const p = String(iso).split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+
+    function f5FormatIc(raw) {
+      const d = String(raw || '').replace(/\D/g, '').slice(0, 12);
+      if (d.length <= 6) return d;
+      if (d.length <= 8) return `${d.slice(0, 6)}-${d.slice(6)}`;
+      return `${d.slice(0, 6)}-${d.slice(6, 8)}-${d.slice(8)}`;
+    }
+
+    function f5ExtractLast4(ic) {
+      const d = String(ic || '').replace(/\D/g, '');
+      return d.length >= 4 ? d.slice(-4) : '';
+    }
+
+    function f5ComputeProRate(sIso, eIso) {
+      const s = new Date((sIso || '2026-01-01') + 'T00:00:00');
+      const e = new Date((eIso || '2026-12-31') + 'T00:00:00');
+      if (isNaN(s.getTime()) || isNaN(e.getTime()) || e < s) return { months: 12, crQuota: 12 };
+      let m = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()) + 1;
+      if (s.getDate() > 15) m = Math.max(1, m - 1);
+      m = Math.min(12, Math.max(1, m));
+      return { months: m, crQuota: Math.round((m / 12) * 12) };
+    }
+
+    function f5AvatarSvg(name) {
+      const initials = String(name || 'MY')
+        .split(/\s+/)
+        .filter(w => !['BIN', 'BINTI', 'A/L', 'A/P'].includes(w.toUpperCase()))
+        .slice(0, 2)
+        .map(w => w[0] || '')
+        .join('')
+        .toUpperCase() || 'MY';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 180"><rect width="140" height="180" fill="#dbeafe"/><circle cx="70" cy="62" r="28" fill="#93c5fd"/><path d="M22 168c6-32 28-48 48-48s42 16 48 48" fill="#60a5fa"/><text x="70" y="70" text-anchor="middle" font-family="Arial" font-size="20" font-weight="bold" fill="#1e3a8a">${initials}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function f5ShowBanner(msg, type = 'info') {
+      const el = document.getElementById('f5-banner');
+      if (!el) return;
+      const map = {
+        info: 'bg-blue-50 text-blue-950 border-blue-200',
+        success: 'bg-emerald-50 text-emerald-950 border-emerald-300',
+        error: 'bg-rose-50 text-rose-900 border-rose-300'
+      };
+      el.className = `rounded-2xl px-4 py-3 text-xs font-semibold border ${map[type] || map.info}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function f5IsValidSheetUrl(u) {
+      return Boolean(u && u.startsWith('https://script.google.com/') && u.includes('/exec'));
+    }
+
+    function f5LoadState() {
+      try {
+        const p = JSON.parse(localStorage.getItem(F5_STORAGE_KEY) || '{}');
+        if (Array.isArray(p.officers) && p.officers.length) f5State.officers = p.officers;
+        if (Array.isArray(p.records)) f5State.records = p.records;
+        if (Array.isArray(p.amendments)) f5State.amendments = p.amendments;
+        if (Array.isArray(p.supervisors) && p.supervisors.length) f5State.supervisors = p.supervisors;
+        f5State.lastSyncedAt = p.lastSyncedAt || '';
+        f5State.lastSheetName = p.lastSheetName || '';
+      } catch (e) {
+        f5ShowBanner('Gagal membaca data tempatan Fasa 5.', 'error');
+      }
+
+      try {
+        const savedUrl = localStorage.getItem(F5_ENDPOINT_KEY) || localStorage.getItem(F5_EMAIL_ENDPOINT_KEY) || '';
+        if (f5IsValidSheetUrl(savedUrl)) f5State.sheetUrl = savedUrl;
+      } catch (e) {}
+
+      try {
+        const acc = JSON.parse(sessionStorage.getItem(F5_SESSION_KEY) || 'null');
+        if (acc) {
+          const isAdm = String(acc.role || '').toUpperCase() === 'PENTADBIR' || Boolean(acc.isDummyAdmin);
+          f5State.accessMode = isAdm ? 'PENTADBIR' : 'PEGAWAI';
+          f5State.sessionEmail = acc.email || '';
+          f5State.sessionOfficerCode = acc.officerCode || '';
+          f5State.onboardingRequired = !isAdm && Boolean(acc.needsDirectoryOnboarding);
+          document.getElementById('f5-access-mode').value = f5State.accessMode;
+        }
+      } catch (e) {}
+    }
+
+    function f5SaveState() {
+      try {
+        const prev = JSON.parse(localStorage.getItem(F5_STORAGE_KEY) || '{}');
+        localStorage.setItem(F5_STORAGE_KEY, JSON.stringify({
+          ...prev,
+          officers: f5State.officers,
+          records: f5State.records,
+          amendments: f5State.amendments,
+          supervisors: f5State.supervisors,
+          lastSyncedAt: f5State.lastSyncedAt,
+          lastSheetName: f5State.lastSheetName
+        }));
+      } catch (e) {
+        f5ShowBanner('Storan pelayar penuh. Cuba kurangkan saiz foto pasport.', 'error');
+      }
+    }
+
+    function f5SwitchTab(tab) {
+      const valid = ['pegawai', 'pindaan', 'sheets'].includes(tab) ? tab : 'pegawai';
+      f5State.activeTab = valid;
+      ['pegawai', 'pindaan', 'sheets'].forEach(t => {
+        document.getElementById('f5-tab-' + t)?.classList.toggle('hidden', t !== valid);
+        const btn = document.getElementById('f5-btn-' + t);
+        if (btn) {
+          btn.className = t === valid
+            ? 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold tab-active transition flex items-center gap-1.5'
+            : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5';
+        }
+      });
+      f5RenderAll();
+    }
+
+    function f5HandleAccessModeChange(m) {
+      f5State.accessMode = m === 'PEGAWAI' ? 'PEGAWAI' : 'PENTADBIR';
+      f5RenderAll();
+    }
+
+    function f5HandleIcInput(el) {
+      el.value = f5FormatIc(el.value);
+      const l4 = f5ExtractLast4(el.value);
+      if (l4.length === 4 && !document.getElementById('f5-edit-original-code').value) {
+        document.getElementById('f5-emp-code').value = l4;
+      }
+    }
+
+    function f5RefreshAvatarFallback() {
+      const img = document.getElementById('f5-form-photo-preview');
+      if (img) img.src = f5FormPhotoDataUrl || f5AvatarSvg(document.getElementById('f5-emp-name')?.value);
+    }
+
+    function f5HandleFormPhotoChange(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        f5FormPhotoDataUrl = String(ev.target?.result || '');
+        f5RefreshAvatarFallback();
+      };
+      r.readAsDataURL(f);
+    }
+
+    function f5ClearFormPhoto() {
+      f5FormPhotoDataUrl = '';
+      const inp = document.getElementById('f5-form-photo-input');
+      if (inp) inp.value = '';
+      f5RefreshAvatarFallback();
+    }
+
+    function f5UpdateProRatePreview() {
+      const pro = f5ComputeProRate(
+        document.getElementById('f5-emp-start')?.value,
+        document.getElementById('f5-emp-end')?.value
+      );
+      const box = document.getElementById('f5-prorate-preview');
+      if (box) box.textContent = `Tempoh: ${pro.months} bulan • Kelayakan CR Pro-Rate: ${pro.crQuota} hari`;
+    }
+
+    function f5AddSupervisor() {
+      const inp = document.getElementById('f5-new-supervisor');
+      const nm = (inp?.value || '').trim().toUpperCase();
+      if (!nm) return f5ShowBanner('Masukkan nama penyelia baharu.', 'error');
+      if (!f5State.supervisors.includes(nm)) f5State.supervisors.push(nm);
+      inp.value = '';
+      f5SaveState();
+      f5RenderAll();
+      f5ShowBanner(`Penyelia ${nm} ditambah.`, 'success');
+    }
+
+    function f5EditOfficer(code) {
+      const emp = f5State.officers.find(o => o.code === code);
+      if (!emp) return;
+      document.getElementById('f5-edit-original-code').value = emp.code;
+      document.getElementById('f5-form-title').textContent = `Kemaskini Pegawai (${emp.code})`;
+      document.getElementById('f5-btn-reset-form').classList.remove('hidden');
+      document.getElementById('f5-emp-name').value = emp.name || '';
+      document.getElementById('f5-emp-ic').value = emp.ic || '';
+      document.getElementById('f5-emp-code').value = emp.code || '';
+      document.getElementById('f5-emp-role').value = emp.role || 'Setara Diploma';
+      document.getElementById('f5-emp-cs').value = emp.csQuota || 12;
+      document.getElementById('f5-emp-position').value = emp.position || 'PEMBANTU PENYELARAS PROGRAM';
+      document.getElementById('f5-emp-supervisor').value = emp.supervisor || f5State.supervisors[0] || '';
+      document.getElementById('f5-emp-start').value = emp.startDate || '2026-01-02';
+      document.getElementById('f5-emp-end').value = emp.endDate || '2026-12-31';
+      f5FormPhotoDataUrl = emp.photo || '';
+      f5RefreshAvatarFallback();
+      f5UpdateProRatePreview();
+    }
+
+    function f5DeleteOfficer(code) {
+      if (f5State.accessMode !== 'PENTADBIR') return f5ShowBanner('Hanya Pentadbir boleh memadam pegawai.', 'error');
+      if (f5State.officers.length <= 1) return f5ShowBanner('Sekurang-kurangnya 1 pegawai mesti kekal dalam direktori.', 'error');
+      f5State.officers = f5State.officers.filter(o => o.code !== code);
+      f5SaveState();
+      f5RenderAll();
+      f5ShowBanner(`Pegawai kod ${code} dipadam daripada direktori.`, 'info');
+    }
+
+    function f5HandleOfficerSubmit(e) {
+      e.preventDefault();
+      const origCode = document.getElementById('f5-edit-original-code').value.trim();
+      const code = document.getElementById('f5-emp-code').value.trim();
+      if (!/^\d{4}$/.test(code)) return f5ShowBanner('Kod pegawai mesti 4 digit.', 'error');
+
+      const payload = {
+        code,
+        name: document.getElementById('f5-emp-name').value.trim().toUpperCase(),
+        ic: f5FormatIc(document.getElementById('f5-emp-ic').value.trim()),
+        role: document.getElementById('f5-emp-role').value,
+        position: document.getElementById('f5-emp-position').value.trim().toUpperCase(),
+        supervisor: document.getElementById('f5-emp-supervisor').value,
+        startDate: document.getElementById('f5-emp-start').value,
+        endDate: document.getElementById('f5-emp-end').value,
+        csQuota: Number(document.getElementById('f5-emp-cs').value) || 12,
+        photo: f5FormPhotoDataUrl
+      };
+
+      const targetIdx = origCode
+        ? f5State.officers.findIndex(o => o.code === origCode)
+        : f5State.officers.findIndex(o => o.code === code);
+
+      if (targetIdx >= 0) {
+        f5State.officers[targetIdx] = { ...f5State.officers[targetIdx], ...payload };
+        if (origCode && origCode !== code) {
+          f5State.records.forEach(r => { if (r.officerCode === origCode) r.officerCode = code; });
+        }
+      } else {
+        f5State.officers.push(payload);
+      }
+
+      // Kemaskini sesi onboarding jika pegawai baharu melengkapkan direktori
+      try {
+        const acc = JSON.parse(sessionStorage.getItem(F5_SESSION_KEY) || 'null');
+        if (acc && String(acc.role || '').toUpperCase() !== 'PENTADBIR') {
+          const updatedAcc = { ...acc, name: payload.name, officerCode: payload.code, profileCompleted: true, needsDirectoryOnboarding: false };
+          sessionStorage.setItem(F5_SESSION_KEY, JSON.stringify(updatedAcc));
+          f5State.onboardingRequired = false;
+          window.dispatchEvent(new CustomEvent('mystep:authenticated', { detail: updatedAcc }));
+        }
+      } catch (err) {}
+
+      f5SaveState();
+      f5ResetOfficerForm();
+      f5RenderAll();
+      f5ShowBanner(`Pegawai ${payload.name} (${code}) berjaya disimpan.`, 'success');
+    }
+
+    function f5ResetOfficerForm() {
+      document.getElementById('f5-edit-original-code').value = '';
+      document.getElementById('f5-form-title').textContent = 'Tambah Pegawai MySTEP Baharu';
+      document.getElementById('f5-btn-reset-form').classList.add('hidden');
+      document.getElementById('f5-officer-form').reset();
+      f5ClearFormPhoto();
+      f5UpdateProRatePreview();
+    }
+
+    function f5RenderOfficersList() {
+      const isAdmin = f5State.accessMode === 'PENTADBIR';
+      document.getElementById('f5-pegawai-readonly-note').classList.toggle('hidden', isAdmin);
+      document.getElementById('f5-onboarding-note').classList.toggle('hidden', !f5State.onboardingRequired);
+
+      const supSel = document.getElementById('f5-emp-supervisor');
+      const currentSup = supSel.value;
+      supSel.innerHTML = f5State.supervisors.map(s => `<option value="${f5Esc(s)}">${f5Esc(s)}</option>`).join('');
+      if (currentSup && f5State.supervisors.includes(currentSup)) supSel.value = currentSup;
+
+      document.getElementById('f5-supervisor-chips').innerHTML = f5State.supervisors
+        .map(s => `<span class="px-2.5 py-1 rounded-full bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-800">${f5Esc(s)}</span>`)
+        .join('');
+
+      document.getElementById('f5-officer-count').textContent = f5State.officers.length;
+      const q = (document.getElementById('f5-officer-search')?.value || '').trim().toLowerCase();
+      const list = f5State.officers.filter(o =>
+        !q ||
+        (o.name || '').toLowerCase().includes(q) ||
+        (o.code || '').toLowerCase().includes(q) ||
+        (o.position || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('f5-officers-list').innerHTML = list.length
+        ? list.map(o => {
+            const pro = f5ComputeProRate(o.startDate, o.endDate);
+            return `
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <img src="${o.photo || f5AvatarSvg(o.name)}" alt="Foto" class="w-14 passport-frame rounded-xl border border-slate-300 shrink-0" />
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-slate-900 truncate">${f5Esc(o.name)} <span class="text-blue-800">[${f5Esc(o.code)}]</span></div>
+                    <div class="text-[11px] text-slate-600">${f5Esc(o.position || '-')} • ${f5Esc(o.role || '-')}</div>
+                    <div class="text-[10px] text-slate-500">KP: ${f5Esc(o.ic)} • Kontrak: ${f5FmtDate(o.startDate)}–${f5FmtDate(o.endDate)} (${pro.months} bln, CR ${pro.crQuota}h / CS ${o.csQuota || 12}h)</div>
+                    <div class="text-[10px] text-slate-600 font-semibold">Penyelia: ${f5Esc(o.supervisor || '-')}</div>
+                  </div>
+                </div>
+                ${isAdmin ? `
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="f5EditOfficer('${f5Esc(o.code)}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-[11px] font-bold">Edit</button>
+                    <button type="button" onclick="f5DeleteOfficer('${f5Esc(o.code)}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold">Padam</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')
+        : '<div class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">Tiada pegawai sepadan dengan carian.</div>';
+    }
+
+    function f5SetAmendmentStatus(id, nextStatus) {
+      const item = f5State.amendments.find(a => a.id === id);
+      if (!item) return;
+      item.status = nextStatus;
+      if (nextStatus === 'APPROVED' && item.recordId) {
+        const rec = f5State.records.find(r => r.id === item.recordId);
+        if (rec) rec.locked = false;
+      }
+      f5SaveState();
+      f5RenderAmendments();
+      f5ShowBanner(`Permohonan ${id} ditanda sebagai ${nextStatus}.`, 'success');
+    }
+
+    function f5ApproveAllAmendments() {
+      let count = 0;
+      f5State.amendments.forEach(a => {
+        if (a.status === 'PENDING') {
+          a.status = 'APPROVED';
+          count++;
+          const rec = f5State.records.find(r => r.id === a.recordId);
+          if (rec) rec.locked = false;
+        }
+      });
+      f5SaveState();
+      f5RenderAmendments();
+      f5ShowBanner(count ? `${count} permohonan pindaan diluluskan & dibuka kunci.` : 'Tiada permohonan PENDING.', 'success');
+    }
+
+    function f5RenderAmendments() {
+      const isAdmin = f5State.accessMode === 'PENTADBIR';
+      const pend = f5State.amendments.filter(a => a.status === 'PENDING');
+      document.getElementById('f5-pending-badge').textContent = pend.length;
+      document.getElementById('f5-btn-approve-all').classList.toggle('hidden', !isAdmin);
+
+      const flt = document.getElementById('f5-amend-filter')?.value || 'ALL';
+      const items = f5State.amendments.filter(a => flt === 'ALL' || a.status === flt);
+
+      document.getElementById('f5-amendments-list').innerHTML = items.length
+        ? items.map(a => `
+            <div class="rounded-2xl border border-slate-200 bg-white p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div>
+                <div class="font-black text-slate-900">${f5Esc(a.id)} <span class="text-slate-500 font-mono">(${f5Esc(a.recordId || '-')})</span> • <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px]">${f5Esc(a.status)}</span></div>
+                <div class="text-slate-700 mt-0.5">${f5Esc(a.reason)}</div>
+                <div class="text-[10px] text-slate-500">Pegawai: ${f5Esc(a.officerCode || '-')} • Tarikh: ${f5FmtDate(a.createdAt)}</div>
+              </div>
+              ${isAdmin && a.status === 'PENDING' ? `
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="f5SetAmendmentStatus('${f5Esc(a.id)}','APPROVED')" class="px-3 py-1.5 rounded-xl bg-emerald-700 text-white text-[11px] font-bold">Luluskan</button>
+                  <button type="button" onclick="f5SetAmendmentStatus('${f5Esc(a.id)}','REJECTED')" class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-[11px] font-bold">Tolak</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')
+        : '<div class="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">Tiada permohonan pindaan.</div>';
+    }
+
+    function f5SaveSheetUrl() {
+      const url = (document.getElementById('f5-sheet-url')?.value || '').trim();
+      if (!f5IsValidSheetUrl(url)) return f5ShowBanner('URL Web App mestilah bermula dengan https://script.google.com/ dan berakhir dengan /exec.', 'error');
+      f5State.sheetUrl = url;
+      try {
+        localStorage.setItem(F5_ENDPOINT_KEY, url);
+        localStorage.setItem(F5_EMAIL_ENDPOINT_KEY, url);
+      } catch (e) {}
+      f5RenderSheetsTab();
+      f5ShowBanner('URL Web App Google Sheets berjaya disimpan.', 'success');
+    }
+
+    async function f5PushAllToSheets() {
+      if (f5Busy) return;
+      if (!f5IsValidSheetUrl(f5State.sheetUrl)) return f5ShowBanner('Simpan URL Web App dahulu.', 'error');
+      f5Busy = true;
+      try {
+        const res = await fetch(f5State.sheetUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            officers: f5State.officers,
+            records: f5State.records,
+            amendments: f5State.amendments
+          })
+        });
+        const data = JSON.parse(await res.text());
+        if (!data.ok) throw new Error(data.error || 'Gagal menyegerak.');
+        f5State.lastSyncedAt = new Date().toLocaleString('ms-MY');
+        f5State.lastSheetName = data.sheetName || f5State.lastSheetName;
+        f5SaveState();
+        f5RenderSheetsTab();
+        f5ShowBanner('Semua data berjaya dihantar ke Google Sheets.', 'success');
+      } catch (e) {
+        f5ShowBanner('Gagal Push: ' + e.message, 'error');
+      } finally {
+        f5Busy = false;
+      }
+    }
+
+    async function f5PullFromSheets() {
+      if (f5Busy) return;
+      if (!f5IsValidSheetUrl(f5State.sheetUrl)) return f5ShowBanner('Simpan URL Web App dahulu.', 'error');
+      f5Busy = true;
+      try {
+        const sep = f5State.sheetUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${f5State.sheetUrl}${sep}action=pullAll&t=${Date.now()}`, { redirect: 'follow' });
+        const data = JSON.parse(await res.text());
+        if (!data.ok) throw new Error(data.error || 'Gagal menarik data.');
+        if (Array.isArray(data.officers) && data.officers.length) f5State.officers = data.officers;
+        if (Array.isArray(data.records)) f5State.records = data.records;
+        if (Array.isArray(data.amendments)) f5State.amendments = data.amendments;
+        f5State.lastSyncedAt = new Date().toLocaleString('ms-MY');
+        f5State.lastSheetName = data.sheetName || f5State.lastSheetName;
+        f5SaveState();
+        f5RenderAll();
+        f5ShowBanner('Data berjaya ditarik dari Google Sheets.', 'success');
+      } catch (e) {
+        f5ShowBanner('Gagal Pull: ' + e.message, 'error');
+      } finally {
+        f5Busy = false;
+      }
+    }
+
+    function f5RenderSheetsTab() {
+      const ok = f5IsValidSheetUrl(f5State.sheetUrl);
+      const inp = document.getElementById('f5-sheet-url');
+      if (inp) inp.value = f5State.sheetUrl || '';
+      document.getElementById('f5-cloud-pill').textContent = ok ? '☁️ Awan: Tersambung' : '☁️ Awan: Belum Disambung';
+      document.getElementById('f5-sync-meta').innerHTML = `
+        <div class="flex flex-wrap gap-4">
+          <span>Sheet: <strong>${f5Esc(f5State.lastSheetName || 'REKOD CUTI MYSTEP 2.0 BPPP')}</strong></span>
+          <span>Pegawai: <strong>${f5State.officers.length}</strong></span>
+          <span>Rekod: <strong>${f5State.records.length}</strong></span>
+          <span>Segerak Terakhir: <strong>${f5Esc(f5State.lastSyncedAt || '-')}</strong></span>
+        </div>
+      `;
+    }
+
+    function f5RenderAll() {
+      f5RenderOfficersList();
+      f5RenderAmendments();
+      f5RenderSheetsTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      f5LoadState();
+      f5RefreshAvatarFallback();
+      f5UpdateProRatePreview();
+      f5RenderAll();
+    });
+  </script>
+</body>
+</html>
